@@ -3,6 +3,18 @@
   "extends": [
     "config:recommended"
   ],
+  "hostRules": [
+    {
+      "matchHost": "data.forgejo.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1
+    },
+    {
+      "matchHost": "code.forgejo.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["major"],
