@@ -63,37 +63,90 @@ jobs:
           script: |
             if (context.eventName != 'pull_request') {
               process.exit(0);
-            };
+            }
 
+            const PORTAL = 'https://buildbarn.szamszur.cloud';
             const invocation_uuid = process.env.INVOCATION;
-            const payload = {
-              'lookup': {
-                'invocation_id': invocation_uuid
-              }
-            };
-            const response = await fetch('https://buildbuddy.szamszur.cloud/rpc/BuildBuddyService/GetInvocation', {
+            const response = await fetch(`${PORTAL}/graphql`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json'
               },
-              body: JSON.stringify(payload)
+              body: JSON.stringify({
+                query: `
+                  query($id: UUID!) {
+                    getBazelInvocation(invocationID: $id) {
+                      invocationID
+                      startedAt
+                      endedAt
+                      exitCodeCode
+                      exitCodeName
+                      bazelVersion
+                      originalCommandLine
+                      invocationTargets { totalCount }
+                      metrics {
+                        targetMetrics {
+                          targetsConfigured
+                          targetsConfiguredNotIncludingAspects
+                        }
+                        actionSummary {
+                          actionsCreated
+                          actionsExecuted
+                        }
+                        timingMetrics {
+                          wallTimeInMs
+                          analysisPhaseTimeInMs
+                          executionPhaseTimeInMs
+                          criticalPathTimeInMs
+                        }
+                      }
+                    }
+                  }
+                `,
+                variables: { id: invocation_uuid }
+              })
             });
-            const bepData = await response.json();
-            const targets_count = bepData.invocation[0]?.targetConfiguredCount ?? undefined;
-            const actions_count = bepData.invocation[0]?.actionCount ?? undefined;
-            const elapsed_time = (bepData.invocation[0]?.durationUsec ?? undefined) / 1000000;
-            const bazel_command = bepData.invocation[0]?.command ?? undefined;
+            const result = await response.json();
+
+            if (result.errors || !result.data?.getBazelInvocation) {
+              core.error(`Failed to fetch invocation ${invocation_uuid}: ${JSON.stringify(result.errors)}`);
+            }
+            const inv = result.data?.getBazelInvocation;
+            const m = inv?.metrics;
+            const tm = m?.timingMetrics;
+
+            const fmtSecs = (ms) => (ms === null || ms === undefined) ? undefined
+              : ms >= 60000
+                ? `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`
+                : `${(ms / 1000).toFixed(1)}s`;
+
+            const elapsed = fmtSecs(tm?.wallTimeInMs) ?? (() => {
+              const d = inv?.startedAt && inv?.endedAt
+                ? new Date(inv.endedAt) - new Date(inv.startedAt) : NaN;
+              return isNaN(d) ? undefined : fmtSecs(d);
+            })();
+
+            const renderCommand = (c) => {
+              if (!c) return undefined;
+              const opts = (list) => (list || [])
+                .filter(o => o.option && o.value)
+                .map(o => `--${o.option}=${o.value}`).join(' ');
+              return [c.executable, opts(c.startupOptions), c.command,
+                      opts(c.options), (c.residual || []).join(' ')]
+                .filter(Boolean).join(' ');
+            };
 
             const success = '${{ job.status }}' === 'success';
             const body = `
             ## 🛠️ Build Info
-            Status: ${success ? '✅' : '❌'}
-            Commit SHA: ${context.payload.pull_request.head.sha}
-            Targets: ${targets_count}
-            Actions: ${actions_count}
-            Command: ${bazel_command}
-            Elapsed Time: ${elapsed_time}s
-            Invocation: https://buildbuddy.szamszur.cloud/invocation/${invocation_uuid}
+            **Status:** ${success ? '✅' : '❌'}
+            **Commit SHA:** ${context.payload.pull_request.head.sha}
+            ⏱ **Time:** ${elapsed} (analysis ${fmtSecs(tm?.analysisPhaseTimeInMs)}, execution ${fmtSecs(tm?.executionPhaseTimeInMs)}, critical path ${fmtSecs(tm?.criticalPathTimeInMs)})
+            🎯 **Targets:** Built: ${inv?.invocationTargets?.totalCount} · Configured: ${m?.targetMetrics?.targetsConfigured}
+            ⚙️ **Actions:** ${m?.actionSummary?.actionsExecuted} executed / ${m?.actionSummary?.actionsCreated} created
+            **Bazel version:** ${inv?.bazelVersion ?? 'n/a'}
+            **Command:** \`${renderCommand(inv?.originalCommandLine)}\`
+            **Invocation:** ${PORTAL}/bazel-invocations/${invocation_uuid}
             `;
 
             await github.rest.issues.createComment({
