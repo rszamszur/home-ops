@@ -14,6 +14,13 @@ spec:
   - host: buildbarn-grpc.szamszur.cloud
     http:
       paths:
+      - path: /google.devtools.build.v1.PublishBuildEvent/
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: portal-bes
+            port:
+              number: 8082
       - path: /
         pathType: Prefix
         backend:

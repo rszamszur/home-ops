@@ -7,50 +7,92 @@ local common = import 'common.libsonnet';
   }],
   maximumMessageSizeBytes: common.maximumMessageSizeBytes,
   global: common.global,
-  contentAddressableStorage: {
-    backend: {
-      'local': {
-        keyLocationMapOnBlockDevice: {
-          file: {
-            path: '/storage-cas/key_location_map',
-            sizeBytes: 400 * 1024 * 1024,
-          },
-        },
-        keyLocationMapMaximumGetAttempts: 16,
-        keyLocationMapMaximumPutAttempts: 64,
-        oldBlocks: 8,
-        currentBlocks: 24,
-        newBlocks: 3,
-        blocksOnBlockDevice: {
-          source: {
-            file: {
-              path: '/storage-cas/blocks',
-              sizeBytes: 32 * 1024 * 1024 * 1024,
+  supportedCompressors: ['ZSTD'],
+  contentAddressableStorageServer: {
+    contentAddressableStorage: {
+      chunkStorage: {
+        'local': {
+          keyLocationMap: {
+            onBlockDevice: {
+              file: {
+                path: '/storage-cs/key_location_map',
+                sizeBytes: 400 * 1024 * 1024,
+              },
             },
+            maximumGetAttempts: 16,
+            maximumPutAttempts: 64,
           },
-          spareBlocks: 3,
+          oldBlocks: 8,
+          currentBlocks: 24,
+          newBlocks: 3,
+          blocksOnBlockDevice: {
+            source: {
+              file: {
+                path: '/storage-cs/blocks',
+                sizeBytes: 32 * 1024 * 1024 * 1024,
+              },
+            },
+            spareBlocks: 3,
+          },
+          persistent: {
+            stateDirectoryPath: '/storage-cs/persistent_state',
+            minimumEpochInterval: '300s',
+          },
+          chunkingParameters: {
+            minChunkSizeBytes: 256 * 1024,
+            horizonSizeBytes: 8 * 256 * 1024,
+          },
         },
-        persistent: {
-          stateDirectoryPath: '/storage-cas/persistent_state',
-          minimumEpochInterval: '300s',
+      },
+      chunkMappingStorage: {
+        'local': {
+          keyLocationMap: {
+            onBlockDevice: {
+              file: {
+                path: '/storage-cms/key_location_map',
+                sizeBytes: 1024 * 1024,
+              },
+            },
+            maximumGetAttempts: 16,
+            maximumPutAttempts: 64,
+          },
+          oldBlocks: 8,
+          currentBlocks: 24,
+          newBlocks: 1,
+          blocksOnBlockDevice: {
+            source: {
+              file: {
+                path: '/storage-cms/blocks',
+                sizeBytes: 20 * 1024 * 1024,
+              },
+            },
+            spareBlocks: 3,
+          },
+          persistent: {
+            stateDirectoryPath: '/storage-cms/persistent_state',
+            minimumEpochInterval: '300s',
+          },
         },
       },
     },
     getAuthorizer: { allow: {} },
     putAuthorizer: { allow: {} },
     findMissingAuthorizer: { allow: {} },
+    maximumChunkCount: 100000,
   },
   actionCache: {
     backend: {
       'local': {
-        keyLocationMapOnBlockDevice: {
-          file: {
-            path: '/storage-ac/key_location_map',
-            sizeBytes: 1024 * 1024,
+        keyLocationMap: {
+          onBlockDevice: {
+            file: {
+              path: '/storage-ac/key_location_map',
+              sizeBytes: 1024 * 1024,
+            },
           },
+          maximumGetAttempts: 16,
+          maximumPutAttempts: 64,
         },
-        keyLocationMapMaximumGetAttempts: 16,
-        keyLocationMapMaximumPutAttempts: 64,
         oldBlocks: 8,
         currentBlocks: 24,
         newBlocks: 1,
@@ -65,6 +107,40 @@ local common = import 'common.libsonnet';
         },
         persistent: {
           stateDirectoryPath: '/storage-ac/persistent_state',
+          minimumEpochInterval: '300s',
+        },
+      },
+    },
+    getAuthorizer: { allow: {} },
+    putAuthorizer: { allow: {} },
+  },
+  fileSystemAccessCache:  {
+    backend: {
+      'local': {
+        keyLocationMap: {
+          onBlockDevice: {
+            file: {
+              path: '/storage-fsac/key_location_map',
+              sizeBytes: 1024 * 1024,
+            },
+          },
+          maximumGetAttempts: 16,
+          maximumPutAttempts: 64,
+        },
+        oldBlocks: 8,
+        currentBlocks: 24,
+        newBlocks: 1,
+        blocksOnBlockDevice: {
+          source: {
+            file: {
+              path: '/storage-fsac/blocks',
+              sizeBytes: 20 * 1024 * 1024,
+            },
+          },
+          spareBlocks: 3,
+        },
+        persistent: {
+          stateDirectoryPath: '/storage-fsac/persistent_state',
           minimumEpochInterval: '300s',
         },
       },

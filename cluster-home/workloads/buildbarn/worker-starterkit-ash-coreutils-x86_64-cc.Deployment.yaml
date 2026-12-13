@@ -21,7 +21,7 @@ spec:
       containers:
       - args:
         - /config/worker-starterkit-ash-coreutils-x86_64-cc.jsonnet
-        image: ghcr.io/buildbarn/bb-worker:20260319t042723z-cd89f05
+        image: ghcr.io/buildbarn/bb-worker:20261102T094740Z-c9ba98c
         name: worker
         volumeMounts:
         - mountPath: /config/
@@ -55,12 +55,12 @@ spec:
           readOnly: true
       initContainers:
       - name: bb-runner-installer
-        image: ghcr.io/buildbarn/bb-runner-installer:20260319t042723z-cd89f05
+        image: ghcr.io/buildbarn/bb-runner-installer:20261102T094740Z-c9ba98c
         volumeMounts:
         - mountPath: /bb/
           name: empty
       - name: volume-init
-        image: busybox:1.38.0-uclibc
+        image: busybox:1.31.1-uclibc
         command:
         - sh
         - -c
@@ -77,6 +77,8 @@ spec:
           items:
           - key: common.libsonnet
             path: common.libsonnet
+          - key: topology.libsonnet
+            path: topology.libsonnet
           - key: runner-common.jsonnet
             path: runner-common.jsonnet
           - key: worker-starterkit-ash-coreutils-x86_64-cc.jsonnet

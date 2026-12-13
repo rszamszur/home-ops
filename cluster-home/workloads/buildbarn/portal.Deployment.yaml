@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+  namespace: buildbarn
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: portal
+  template:
+    metadata:
+      labels:
+        app: portal
+    spec:
+      containers:
+        - args:
+            - /config/portal.jsonnet
+          image: ghcr.io/buildbarn/bb-portal:20261102T100250Z-a4bd618
+          name: portal
+          ports:
+            - containerPort: 8081
+              protocol: TCP
+            - containerPort: 8082
+              protocol: TCP
+            - name: diagnostics
+              containerPort: 9980
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /config/
+              name: configs
+              readOnly: true
+          env:
+            - name: PORTAL_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: portal-db-url
+                  key: url
+      volumes:
+        - name: configs
+          configMap:
+            name: buildbarn-config
+            items:
+              - key: common.libsonnet
+                path: common.libsonnet
+              - key: topology.libsonnet
+                path: topology.libsonnet
+              - key: portal.jsonnet
+                path: portal.jsonnet

@@ -17,7 +17,7 @@ spec:
       containers:
       - args:
         - /config/storage.jsonnet
-        image: ghcr.io/buildbarn/bb-storage:20260317t135248z-dc342e1
+        image: ghcr.io/buildbarn/bb-storage:20261102T091443Z-ca3d8b4
         name: storage
         ports:
         - containerPort: 8981
@@ -26,22 +26,30 @@ spec:
         - mountPath: /config/
           name: configs
           readOnly: true
-        - mountPath: /storage-cas
-          name: cas
+        - mountPath: /storage-cs
+          name: cs
+        - mountPath: /storage-cms
+          name: cms
         - mountPath: /storage-ac
           name: ac
+        - mountPath: /storage-fsac
+          name: fsac
       initContainers:
       - name: volume-init
-        image: busybox:1.38.0-uclibc
+        image: busybox:1.31.1-uclibc
         command:
         - sh
         - -c
-        - mkdir -m 0700 -p /storage-cas/persistent_state /storage-ac/persistent_state
+        - mkdir -m 0700 -p /storage-cs/persistent_state /storage-cms/persistent_state /storage-ac/persistent_state /storage-fsac/persistent_state
         volumeMounts:
-        - mountPath: /storage-cas
-          name: cas
+        - mountPath: /storage-cs
+          name: cs
+        - mountPath: /storage-cms
+          name: cms
         - mountPath: /storage-ac
           name: ac
+        - mountPath: /storage-fsac
+          name: fsac
       volumes:
       - name: configs
         configMap:
@@ -49,26 +57,44 @@ spec:
           items:
           - key: common.libsonnet
             path: common.libsonnet
+          - key: topology.libsonnet
+            path: topology.libsonnet
           - key: storage.jsonnet
             path: storage.jsonnet
   volumeClaimTemplates:
   - metadata:
-      name: cas
+      name: cs
     spec:
       accessModes:
       - ReadWriteOnce
       storageClassName: "pve-nvme-wd-blue"
-      volumeAttributesClassName: csi-proxmox-backup-disable
       resources:
         requests:
           storage: 50Gi
+  - metadata:
+      name: cms
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      storageClassName: "pve-nvme-wd-blue"
+      resources:
+        requests:
+          storage: 1Gi
   - metadata:
       name: ac
     spec:
       accessModes:
       - ReadWriteOnce
       storageClassName: "pve-nvme-wd-blue"
-      volumeAttributesClassName: csi-proxmox-backup-disable
       resources:
         requests:
           storage: 10Gi
+  - metadata:
+      name: fsac
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      storageClassName: "pve-nvme-wd-blue"
+      resources:
+        requests:
+          storage: 1Gi

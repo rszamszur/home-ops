@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal-bes
+  namespace: buildbarn
+spec:
+  ports:
+    - port: 8082
+      protocol: TCP
+  selector:
+    app: portal
+  type: LoadBalancer
