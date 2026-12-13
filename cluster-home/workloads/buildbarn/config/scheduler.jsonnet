@@ -1,10 +1,7 @@
 local common = import 'common.libsonnet';
+local topology = import 'topology.libsonnet';
 
 {
-  adminHttpServers: [{
-    listenAddresses: [':7982'],
-    authenticationPolicy: { allow: {} },
-  }],
   clientGrpcServers: [{
     listenAddresses: [':8982'],
     authenticationPolicy: { allow: {} },
@@ -17,8 +14,11 @@ local common = import 'common.libsonnet';
     listenAddresses: [':8984'],
     authenticationPolicy: { allow: {} },
   }],
-  browserUrl: common.browserUrl,
-  contentAddressableStorage: common.blobstore.contentAddressableStorage,
+  contentAddressableStorage: {
+    chunkStorage: topology.chunkStorage,
+    chunkMappingStorage: topology.chunkMappingStorage,
+    cdcParameterCache: topology.cdcParameterCache,
+  },
   maximumMessageSizeBytes: common.maximumMessageSizeBytes,
   global: common.global,
   executeAuthorizer: { allow: {} },

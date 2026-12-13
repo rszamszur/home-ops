@@ -3,10 +3,12 @@ kind: Kustomization
 
 resources:
 - config/
-- browser.Certificate.yaml
-- browser.Deployment.yaml
-- browser.Ingress.yaml
-- browser.Service.yaml
+- portal.Certificate.yaml
+- portal.Deployment.yaml
+- portal.Ingress.yaml
+- portal.Service.yaml
+- portal-bes.Service.yaml
+- portal-db.Cluster.yaml
 - buildbarn.Namespace.yaml
 - frontend.Certificate.yaml
 - frontend.Deployment.yaml

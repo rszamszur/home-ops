@@ -14,9 +14,9 @@ spec:
   - port: 8983
     protocol: TCP
     name: worker-grpc
-  - port: 7982
+  - port: 8984
     protocol: TCP
-    name: http
+    name: build-queue-state
   selector:
     app: scheduler
     instance: ubuntu22-04

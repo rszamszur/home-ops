@@ -1,16 +1,15 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: browser
+  name: portal
   namespace: buildbarn
   annotations:
     prometheus.io/port: "80"
     prometheus.io/scrape: "true"
 spec:
   ports:
-  - port: 7984
-    protocol: TCP
-    name: http
+    - port: 8081
+      protocol: TCP
+      name: http
   selector:
-    app: browser
-  type: ClusterIP
+    app: portal

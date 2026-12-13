@@ -13,4 +13,4 @@ spec:
     name: grpc
   selector:
     app: frontend
-  type: NodePort
+  type: LoadBalancer
