@@ -216,5 +216,5 @@ oci_push(
     name = "image.push",
     image = ":image",
     remote_tags = ["latest"],
-    repository = "harbor.puqu.io/rszamszur/actions-runner",
+    repository = "ghcr.io/rszamszur/actions-runner",
 )
