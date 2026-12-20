@@ -9,7 +9,7 @@ spec:
   - repoURL: oci://code.forgejo.org/forgejo-helm/forgejo
     chart: forgejo
     # renovate: datasource=docker depName=code.forgejo.org/forgejo-helm/forgejo
-    targetRevision: 17.1.0
+    targetRevision: 17.3.5
     helm:
       version: v3
       values: |
