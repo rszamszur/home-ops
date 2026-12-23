@@ -19,4 +19,22 @@ data:
       },
       labels: ['dependencies'],
       timezone: 'Europe/Warsaw',
+      packageRules: [
+        {
+          description: 'Forgejo-hosted actions on code.forgejo.org',
+          matchManagers: ['github-actions'],
+          matchDepTypes: ['action', 'workflow'],
+          matchPackageNames: ['/^actions\\//', '/^forgejo\\//', '/^docker\\//'],
+          overrideDatasource: 'forgejo-tags',
+          registryUrls: ['https://code.forgejo.org'],
+        },
+        {
+          description: 'Custom actions on my own Forgejo instance',
+          matchManagers: ['github-actions'],
+          matchDepTypes: ['action', 'workflow'],
+          matchPackageNames: ['/^actions\\//', '/^upstream-actions\\//'],
+          overrideDatasource: 'forgejo-tags',
+          registryUrls: ['https://git.szamszur.cloud'],
+        },
+      ],
     };
