@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: renovate-config
+  namespace: renovate
+data:
+  config.js: |
+    module.exports = {
+      platform: 'forgejo',
+      endpoint: 'https://git.szamszur.cloud/api/v1',
+      token: process.env.RENOVATE_TOKEN,
+      gitAuthor: 'Renovate Bot <renovate@git.szamszur.cloud>',
+
+      autodiscover: true,
+      autodiscoverFilter: ['rszamszur/*', 'actions/*'],
+
+      onboardingConfig: {
+        extends: ['config:recommended'],
+      },
+      labels: ['dependencies'],
+      timezone: 'Europe/Warsaw',
+    };
