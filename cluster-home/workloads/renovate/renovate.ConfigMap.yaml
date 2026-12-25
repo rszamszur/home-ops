@@ -12,7 +12,7 @@ data:
       gitAuthor: 'Renovate Bot <renovate@git.szamszur.cloud>',
 
       autodiscover: true,
-      autodiscoverFilter: ['rszamszur/*', 'actions/*'],
+      autodiscoverFilter: ['rszamszur/*', 'local-actions/*'],
 
       onboardingConfig: {
         extends: ['config:recommended'],
@@ -32,7 +32,7 @@ data:
           description: 'Custom actions on my own Forgejo instance',
           matchManagers: ['github-actions'],
           matchDepTypes: ['action', 'workflow'],
-          matchPackageNames: ['/^actions\\//', '/^upstream-actions\\//'],
+          matchPackageNames: ['/^local-actions\\//', '/^upstream-actions\\//'],
           overrideDatasource: 'forgejo-tags',
           registryUrls: ['https://git.szamszur.cloud'],
         },
