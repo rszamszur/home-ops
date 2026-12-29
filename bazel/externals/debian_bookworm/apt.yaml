@@ -1,0 +1,46 @@
+version: 1
+
+sources:
+  - channel: bookworm main
+    url: https://snapshot.debian.org/archive/debian/20261228T030400Z
+  - channel: bookworm-updates main
+    url: https://snapshot.debian.org/archive/debian/20261228T030400Z
+  - channel: bookworm-security main
+    url: https://snapshot.debian.org/archive/debian-security/20261228T030400Z
+
+archs:
+  - "amd64"
+
+packages:
+  # base
+  - "libc-bin"
+  - "ca-certificates"
+  # libs
+  - "libicu72"
+  - "libssl3"
+  - "libstdc++6"
+  - "libc6-dev"
+  - "tzdata"
+  - "zlib1g"
+  # packages
+  - "gcc"
+  - "g++"
+  - "git"
+  - "curl"
+  - "tar"
+  - "gzip"
+  - "gawk"
+  - "sed"
+  - "findutils"
+  - "xz-utils"
+  - "sudo"
+  - "lsb-release"
+  - "gpg-agent"
+  - "software-properties-common"
+  - "unzip"
+  - "coreutils"
+  - "bash"
+  - "jq"
+  - "grep"
+  - "nodejs"
+  - "python3"

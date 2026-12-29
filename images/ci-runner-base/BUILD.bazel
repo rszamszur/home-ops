@@ -1,0 +1,210 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_push")
+load("@rules_distroless//apt:defs.bzl", "dpkg_status")
+load("@rules_distroless//distroless:defs.bzl", "cacerts", "locale", "group", "home", "passwd")
+load("@aspect_bazel_lib//lib:tar.bzl", "tar")
+load("//images/common:variables.bzl", "MTIME", "ROOT")
+load("//images/ci-runner-base:variables.bzl", "RUNNER_UID", "RUNNER_GID", "RUNNER_USERNAME", "RUNNER_HOME")
+
+
+PACKAGES = [
+    "@debian_bookworm//libc-bin",
+    "@debian_bookworm//libicu72",
+    "@debian_bookworm//libssl3",
+    "@debian_bookworm//libstdc++6",
+    "@debian_bookworm//libc6-dev",
+    "@debian_bookworm//tzdata",
+    "@debian_bookworm//zlib1g",
+    "@debian_bookworm//gcc",
+    "@debian_bookworm//g++",
+    "@debian_bookworm//git",
+    "@debian_bookworm//gawk",
+    "@debian_bookworm//sed",
+    "@debian_bookworm//findutils",
+    "@debian_bookworm//curl",
+    "@debian_bookworm//tar",
+    "@debian_bookworm//gzip",
+    "@debian_bookworm//xz-utils",
+    "@debian_bookworm//gpg-agent",
+    "@debian_bookworm//unzip",
+    "@debian_bookworm//coreutils",
+    "@debian_bookworm//bash",
+    "@debian_bookworm//jq",
+    "@debian_bookworm//grep",
+    "@debian_bookworm//nodejs",
+    "@debian_bookworm//python3",
+]
+
+tar(
+    name = "symlinks",
+    srcs = [],
+    args = [
+        "--format",
+        "gnutar",
+    ],
+    compress = "gzip",
+    mtree = [
+        "./bin/ uid=0 gid=0 mode=0755 time=0.0 type=dir",
+        "./bin/sh uid=0 gid=0 mode=0755 time=0.0 type=link link=/bin/bash",
+        "./usr/bin uid=0 gid=0 mode=0755 time=0.0 type=dir",
+        "./usr/bin/awk uid=0 gid=0 mode=0755 time=0.0 type=link link=/usr/bin/gawk",
+    ],
+)
+
+group(
+    name = "runner-group",
+    entries = [
+        {
+            "name": "root",  # root_group
+            "gid": ROOT,
+            "password": "x",
+        },
+        {
+            "name": "tty",  # tty_group
+            "gid": 5,
+            "password": "x",
+        },
+        {
+            "name": "staff",  # staff_group
+            "gid": 50,
+            "password": "x",
+        },
+        {
+            "name": RUNNER_USERNAME,
+            "gid": RUNNER_GID,
+            "password": "x",
+        },
+    ],
+    time = MTIME,
+)
+
+passwd(
+    name = "runner-passwd",
+    entries = [
+        {
+            "gecos": ["root"],
+            "gid": ROOT,
+            "shell": "/sbin/nologin",
+            "home": "/root",
+            "uid": ROOT,
+            "password": "x",
+            "username": "root",
+        },
+        {
+            "gecos": [RUNNER_USERNAME],
+            "gid": RUNNER_GID,
+            "home": RUNNER_HOME,
+            "shell": "/bin/bash",
+            "uid": RUNNER_UID,
+            "password": "x",
+            "username": RUNNER_USERNAME,
+        },
+    ],
+)
+
+home(
+    name = "runner-home",
+    dirs = [
+                {
+            "home": "/root",
+            "uid": ROOT,
+            "gid": ROOT,
+            "mode": 700,
+        },
+        {
+            "home": "/home",
+            "uid": ROOT,
+            "gid": ROOT,
+            "mode": 755,
+        },
+        {
+            "home": RUNNER_HOME,
+            "uid": RUNNER_UID,
+            "gid": RUNNER_GID,
+            "mode": 700,
+        },
+    ],
+)
+
+cacerts(
+    name = "cacerts",
+    package = "@debian_bookworm//ca-certificates/amd64:data",
+    time = MTIME,
+)
+
+locale(
+    name = "locale",
+    charset = "C.utf8",
+    package = "@debian_bookworm//libc-bin/amd64:data",
+    time = MTIME,
+)
+
+# Creates /var/lib/dpkg/status with installed package information.
+dpkg_status(
+    name = "dpkg_status",
+    controls = select({
+        "@platforms//cpu:x86_64": [
+            "%s/amd64:control" % package
+            for package in PACKAGES
+        ],
+    }),
+)
+
+sh_binary(
+    name = "bazel",
+    srcs = ["@bazelisk//file:file"],
+)
+
+pkg_tar(
+    name = "bazelisk_tar",
+    srcs = [":bazel"],
+    strip_prefix = ".",
+    package_dir = "/usr/local/bin",
+)
+
+oci_image(
+    name = "image",
+    env = {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt",
+        "DEBIAN_FRONTEND": "noninteractive",
+    },
+    os = "linux",
+    architecture = "amd64",
+    tars = [
+        "//images/common:rootfs",
+        ":runner-passwd",
+        ":runner-home",
+        ":runner-group",
+        "//images/common:tmp",
+        ":cacerts",
+        ":locale",
+        ":bazelisk_tar",
+        ":dpkg_status",
+        ":symlinks",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+            "%s/amd64" % package
+            for package in PACKAGES
+        ],
+    }),
+    cmd = ["/bin/bash"],
+    user = "%d" % RUNNER_UID,
+    workdir = RUNNER_HOME,
+    visibility = ["//visibility:public"],
+)
+
+oci_push(
+    name = "image.push",
+    image = ":image",
+    remote_tags = ["latest"],
+    repository = "git.szamszur.cloud/rszamszur/ci-runner-base",
+)
+
+oci_push(
+    name = "image.push.mirror",
+    image = ":image",
+    remote_tags = ["latest"],
+    repository = "ghcr.io/rszamszur/ci-runner-base",
+)

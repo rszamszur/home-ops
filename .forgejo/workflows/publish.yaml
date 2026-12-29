@@ -31,7 +31,7 @@ jobs:
   coder:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.coder == 'true' }}
-    name: Publish Coder template
+    name: Publish Coder template ${{ matrix.template }}
     runs-on: ci-base
     strategy:
       matrix:
@@ -46,11 +46,11 @@ jobs:
   image:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.images == 'true' }}
-    name: Publish image
+    name: Publish image ${{ matrix.image }}
     runs-on: ci-base
     strategy:
       matrix:
-        image: ["actions-runner"]
+        image: ["actions-runner", "ci-runner-base"]
     steps:
       - name: Set docker config
         run: |
@@ -61,4 +61,6 @@ jobs:
           DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Push image
-        run: bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //images/${{ matrix.image }}:image.push
+        run: |
+          bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //images/${{ matrix.image }}:image.push
+          bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //images/${{ matrix.image }}:image.push.mirror

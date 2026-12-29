@@ -1,0 +1,4 @@
+RUNNER_UID = 1000
+RUNNER_GID = 1000
+RUNNER_USERNAME = "runner"
+RUNNER_HOME = "/home/runner"
