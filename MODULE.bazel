@@ -80,7 +80,7 @@ bazel_dep(name = "rules_oci", version = "2.3.0")
 oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
 oci.pull(
     name = "distroless_base",
-    digest = "sha256:0e48b9bcd868bce9fa872cee10b52961d9e32677823da4bf68eefb44f38e7b9d",
+    digest = "sha256:923cd61432dc06a56a66d41059814c462411d341c2e5aec92f3f281667a6dd69",
     image = "gcr.io/distroless/base",
     platforms = [
         "linux/amd64",
