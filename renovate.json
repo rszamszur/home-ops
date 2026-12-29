@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
   "hostRules": [
     {
       "matchHost": "data.forgejo.org",
@@ -13,6 +14,10 @@
       "matchHost": "code.forgejo.org",
       "concurrentRequestLimit": 1,
       "maxRequestsPerSecond": 1
+    },
+    {
+      "matchHost": "harbor.puqu.io",
+      "abortIgnoreStatusCodes": [502, 503, 504, 522]
     }
   ],
   "packageRules": [
