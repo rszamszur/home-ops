@@ -13,7 +13,7 @@ resources:
 - csi-proxmox.Namespace.yaml
 - csi-proxmox.Application.yaml
 # renovate: datasource=github-releases depName=rancher/local-path-provisioner
-- https://raw.githubusercontent.com/rancher/local-path-provisioner/refs/tags/v0.0.37/deploy/local-path-storage.yaml
+- https://raw.githubusercontent.com/rancher/local-path-provisioner/refs/tags/v0.0.39/deploy/local-path-storage.yaml
 
 patches:
   # Patches for rancher/local-path-provisioner
