@@ -18,7 +18,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: renovate
-              image: renovate/renovate@sha256:4c245e572ed87bf8a58eb11cf69f7b103f1bef0432fd9987793700b7dcbd2b38
+              image: renovate/renovate@sha256:d8abe19e6f599bead69089e3fee29fb2510667a95992bd20094c18e07cbcd7cc
               envFrom:
                 - secretRef:
                     name: renovate-env
