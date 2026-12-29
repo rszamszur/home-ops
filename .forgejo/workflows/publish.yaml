@@ -54,8 +54,11 @@ jobs:
     steps:
       - name: Set docker config
         run: |
-          mkdir $HOME/.docker
-          echo "${{ secrets.DOCKER_CONFIG }}" > $HOME/.docker/config.json
+          mkdir -p "$HOME/.docker"
+          printf '%s' "$DOCKER_CONFIG" > "$HOME/.docker/config.json"
+          chmod 600 "$HOME/.docker/config.json"
+        env:
+          DOCKER_CONFIG: ${{ secrets.DOCKER_CONFIG }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Push image
         run: bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //images/${{ matrix.image }}:image.push
