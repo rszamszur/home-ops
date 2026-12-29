@@ -38,6 +38,9 @@ spec:
         ingress:
           enabled: true
           className: nginx
+          annotations:
+            nginx.ingress.kubernetes.io/proxy-body-size: "0"
+            nginx.ingress.kubernetes.io/client-max-body-size: "0"
           hosts:
             - host: git.szamszur.cloud
               paths:
