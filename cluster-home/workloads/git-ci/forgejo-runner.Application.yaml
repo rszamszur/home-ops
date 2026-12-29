@@ -34,6 +34,7 @@ spec:
                   - ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-24.04
                   - ubuntu-act:docker://ghcr.io/catthehacker/ubuntu:act-22.04
                   - pve-talos:docker://ghcr.io/catthehacker/ubuntu:act-22.04
+                  - gh-actions-runner:docker://ghcr.io/rszamszur/actions-runner:latest
               container:
                 network: "host"
                 enable_ipv6: false
