@@ -64,6 +64,11 @@
     {
       "matchManagers": ["bazel"],
       "addLabels": ["renovate: bazel"]
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["harbor.puqu.io/**"],
+      "enabled": false
     }
   ],
   "customManagers": [
