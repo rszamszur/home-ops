@@ -1,0 +1,44 @@
+name: Kubeconform
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+env:
+  NIX_PATH: nixpkgs=https://github.com/NixOS/nixpkgs/archive/nixos-26.11.tar.gz
+
+jobs:
+  pre_job:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://git.szamszur.cloud/upstream-actions/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            build:
+              - "cluster-home/**"
+              - ".forgejo/workflows/kubeconform.yaml" 
+  kubeconform:
+    needs: pre_job
+    if: ${{ needs.pre_job.outputs.build == 'true' }}
+    runs-on: nixos
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run kubeconform checks
+        run: |
+          nix-shell -p kubeconform --run "\
+            kubeconform \
+            -kubernetes-version 1.37.1 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -schema-location "http://json.schemastore.org/kustomization.json" \
+            -ignore-filename-pattern '.*\.json' \
+            -summary -output json cluster-home"

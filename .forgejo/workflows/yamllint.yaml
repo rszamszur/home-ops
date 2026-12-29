@@ -1,0 +1,39 @@
+name: Yamllint
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+env:
+  NIX_PATH: nixpkgs=https://github.com/NixOS/nixpkgs/archive/nixos-26.11.tar.gz
+
+jobs:
+  # This job checks if an identical workflow is being triggered by different
+  # event and skips it. For instance there is no need to run the same pipeline
+  # twice for pull_request and push for identical commit sha.
+  pre_job:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://git.szamszur.cloud/upstream-actions/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            build:
+              - "cluster-home/**"
+              - ".forgejo/workflows/yamllint.yaml" 
+  yamllint:
+    needs: pre_job
+    if: ${{ needs.pre_job.outputs.build == 'true' }}
+    runs-on: nixos
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run yamllint checks
+        run: nix-shell -p yamllint --run "yamllint -f github cluster-home/"

@@ -1,0 +1,58 @@
+name: Bazel Build
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  pre_job:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://git.szamszur.cloud/upstream-actions/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            build:
+              - ".forgejo/workflows/build.yaml"
+              - ".bazelversion"
+              - ".bazelrc"
+              - "MODULE.bazel"
+              - "MODULE.bazel.lock"
+              - "**/BUILD"
+              - "**/BUILD.bazel"
+              - "**/*.bzl"
+              - "**/*.bazel"
+              - "bazel/**"
+              - "images/**"
+  build:
+    needs: pre_job
+    if: ${{ needs.pre_job.outputs.build == 'true' }}
+    runs-on: ci-base
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Bazel Build
+        run: |
+          INVOCATION="$(cat /proc/sys/kernel/random/uuid)"
+          echo "INVOCATION=${INVOCATION}" >> $FORGEJO_ENV
+          bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc build \
+            --invocation_id=${INVOCATION} \
+            --build_tag_filters="-age-secret" \
+            //...
+      - name: Build results
+        if: always()
+        env:
+          PORTAL: https://buildbarn.szamszur.cloud
+          FORGEJO_API: ${{ forgejo.server_url }}
+          FORGEJO_REPO: ${{ forgejo.repository }}
+          EVENT_NAME: ${{ forgejo.event_name }}
+          PR_NUMBER: ${{ forgejo.event.pull_request.number }}
+          COMMIT_SHA: ${{ forgejo.event.pull_request.head.sha }}
+        run: node .forgejo/workflows/build-results.mjs

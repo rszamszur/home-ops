@@ -12,16 +12,16 @@ jobs:
       coder: ${{ steps.filter.outputs.coder }}
       images: ${{ steps.filter.outputs.images }}
     steps:
-      - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
-      - uses: dorny/paths-filter@61f87a10cd2c304679af17bb73ef192addf33c1c
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://git.szamszur.cloud/upstream-actions/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
             coder:
-              - ".github/workflows/publish.yaml"
+              - ".forgejo/workflows/publish.yaml"
               - "terraform/coder/**"
             images:
-              - ".github/workflows/publish.yaml"
+              - ".forgejo/workflows/publish.yaml"
               - "images/**"
               - "bazel/**"
               - "MODULE.bazel"
@@ -32,7 +32,7 @@ jobs:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.coder == 'true' }}
     name: Publish Coder template
-    runs-on: pve-talos
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         template: ["k8s-ubuntu-nix", "k8s-ubuntu"]
@@ -40,18 +40,22 @@ jobs:
       CODER_URL: https://coder.szamszur.cloud
       CODER_SESSION_TOKEN: ${{ secrets.CODER_SESSION_TOKEN }}
     steps:
-      - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Upload templates
         run: bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //terraform/coder/${{ matrix.template }}:coder.publish
   image:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.images == 'true' }}
     name: Publish image
-    runs-on: pve-talos
+    runs-on: ci-base
     strategy:
       matrix:
         image: ["actions-runner"]
     steps:
-      - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+      - name: Set docker config
+        run: |
+          mkdir $HOME/.docker
+          echo "${{ secrets.DOCKER_CONFIG }}" > $HOME/.docker/config.json
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Push image
         run: bazel --bazelrc=bazel/bazelrc/remote-execution.bazelrc run //images/${{ matrix.image }}:image.push
