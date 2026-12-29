@@ -39,7 +39,7 @@ spec:
             fieldRef:
               fieldPath: metadata.name
       - command: [/bb/bb_runner, /config/runner-common.jsonnet]
-        image: ghcr.io/catthehacker/ubuntu:act-22.04@sha256:9a3ab6ef4bb782a3fa9484d78ecfec5d8e1b5254dd25e7cf367640b87c14e746
+        image: ghcr.io/catthehacker/ubuntu:act-22.04@sha256:154f933a635b2d6dbda63ebb87e211671e2569d1157e1f807133ec884c846cdc
         name: runner
         securityContext:
           runAsUser: 65534
