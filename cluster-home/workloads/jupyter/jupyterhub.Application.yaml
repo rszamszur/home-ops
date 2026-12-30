@@ -9,7 +9,7 @@ spec:
   - repoURL: https://jupyterhub.github.io/helm-chart
     chart: jupyterhub
     # renovate: datasource=helm depName=jupyterhub repository=https://jupyterhub.github.io/helm-chart
-    targetRevision: 5.0.0-0.dev.git.7625.he612a0e8
+    targetRevision: 5.0.0-0.dev.git.7632.h8c708078
     helm:
       version: v3
       values: |-
