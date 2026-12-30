@@ -36,7 +36,7 @@ spec:
           name: fsac
       initContainers:
       - name: volume-init
-        image: busybox:1.31.1-uclibc
+        image: busybox:1.38.0-uclibc
         command:
         - sh
         - -c
