@@ -9,7 +9,7 @@ spec:
   - repoURL: https://charts.christianhuth.de
     chart: kutt
     # renovate: datasource=helm depName=kutt repository=https://charts.christianhuth.de
-    targetRevision: 10.1.1
+    targetRevision: 10.1.2
     helm:
       version: v3
       values: |
